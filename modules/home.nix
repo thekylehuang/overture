@@ -117,6 +117,35 @@ in
     pinentry.package = pkgs.pinentry-curses;
   };
 
+  programs.iamb = {
+    enable = true;
+    settings = {
+      default_profile = "personal";
+      profiles.personal = {
+        user_id = "@thekylehuang:mozilla.org";
+        url = "https://mozilla.modular.im";
+      };
+      layout = {
+        style = "config";
+        tabs = [
+          { window = "iamb://rooms"; }
+        ];
+      };
+      settings = {
+        username_display = "displayname";
+        image_preview = {
+          protocol = {
+            size = {
+              height = 10;
+              width = 66;
+            };
+            type = "kitty";
+          };
+        };
+      };
+    };
+  };
+
   programs.lazygit = {
     enable = true;
   };

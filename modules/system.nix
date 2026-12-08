@@ -1,5 +1,6 @@
 { pkgs, ... }: {
   environment.systemPackages = with pkgs; [
+    blender
     ffmpeg
     ghostty-bin
     imagemagick
