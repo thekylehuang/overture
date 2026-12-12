@@ -135,11 +135,11 @@ in
         username_display = "displayname";
         image_preview = {
           protocol = {
-            size = {
-              height = 10;
-              width = 66;
-            };
             type = "kitty";
+          };
+          size = {
+            height = 10;
+            width = 66;
           };
         };
       };
@@ -172,6 +172,7 @@ in
         lua
         markdown
         nix
+        objc
         python
         rust
         svelte
@@ -200,12 +201,19 @@ in
       vim.o.swapfile = false
 
       vim.api.nvim_create_autocmd("FileType", {
-        pattern = { "rust", "python" },
+        pattern = { "metal", "objc", "python", "rust" },
         callback = function()
           vim.opt_local.tabstop = 4
           vim.opt_local.shiftwidth = 4
           vim.opt_local.softtabstop = 4
         end,
+      })
+
+      vim.filetype.add({
+        extension = {
+          m = "objc",
+          metal = "metal",
+        },
       })
 
       vim.api.nvim_create_autocmd("FileType", {
@@ -265,7 +273,13 @@ in
       vim.keymap.set("n", "<leader>ff", function() require("fzf-lua").files() end, { desc = "Find files" })
       vim.keymap.set("n", "<leader>fg", function() require("fzf-lua").live_grep() end, { desc = "Live grep" })
 
-      require("mini.icons").setup()
+      require("mini.icons").setup({
+        filetype = {
+          c = { glyph = "", hl = "MiniIconsBlue" },
+          metal = { glyph = "", hl = "MiniIconsGreen" },
+          objc = { glyph = "", hl = "MiniIconsOrange" },
+        },
+      })
       require("mini.pairs").setup()
 
       require("lualine").setup {
@@ -351,7 +365,6 @@ in
       local capabilities = require("blink.cmp").get_lsp_capabilities()
 
       local servers = {
-        astro = { binary = "astro-ls" },
         clangd = { binary = "clangd" },
         cssls = { binary = "vscode-css-language-server" },
         nixd = { binary = "nixd" },
@@ -361,12 +374,7 @@ in
         tailwindcss = { binary = "tailwindcss-language-server" },
         tinymist = { binary = "tinymist" },
         ts_ls = { binary = "typescript-language-server" },
-        lua_ls = {
-          binary = "lua-language-server",
-          settings = {
-            Lua = { diagnostics = { globals = { "vim" } } }
-          }
-        },
+        lua_ls = { binary = "lua-language-server" },
       }
       
       for server_name, config in pairs(servers) do
@@ -375,14 +383,6 @@ in
           settings = config.settings or nil,
           root_dir = config.root_dir or nil,
         }
-
-        if vim.env.TSDK_PATH and (server_name == "astro" or server_name == "ts_ls") then
-          lsp_opts.init_options = {
-            typescript = {
-              tsdk = vim.env.TSDK_PATH
-            },
-          }
-        end
 
         vim.lsp.config(server_name, lsp_opts)
 
