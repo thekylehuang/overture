@@ -6,6 +6,7 @@
     imagemagick
     just
     mesa
+    nixd
     nmap
     prismlauncher
     qemu
