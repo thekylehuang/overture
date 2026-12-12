@@ -175,6 +175,7 @@ in
         objc
         python
         rust
+        slang
         svelte
         tsx
         typescript
@@ -270,22 +271,22 @@ in
 
       vim.cmd.colorscheme("cole")
 
+      require("fzf-lua").setup({
+        defaults = {
+          file_icons = false,
+          git_icons = false,
+        },
+      })
+
       vim.keymap.set("n", "<leader>ff", function() require("fzf-lua").files() end, { desc = "Find files" })
       vim.keymap.set("n", "<leader>fg", function() require("fzf-lua").live_grep() end, { desc = "Live grep" })
 
-      require("mini.icons").setup({
-        filetype = {
-          c = { glyph = "", hl = "MiniIconsBlue" },
-          metal = { glyph = "", hl = "MiniIconsGreen" },
-          objc = { glyph = "", hl = "MiniIconsOrange" },
-          shaderslang = { glyph = "󱝊", hl = "MiniIconsBlue" },
-        },
-      })
       require("mini.pairs").setup()
 
       require("lualine").setup {
         options = {
           theme = cole,
+          icons_enabled = false,
           section_separators = "",
           component_separators = "",
         },
@@ -308,7 +309,13 @@ in
       }
 
       require("oil").setup {
-        view_options = { show_hidden = true }
+        columns = { "permissions", "size", "mtime" },
+        view_options = {
+          show_hidden = true,
+          is_always_hidden = function(name, bufnr)
+            return name == ".."
+          end,
+        },
       }
 
       vim.keymap.set("n", "<leader>e", "<CMD>Oil<CR>", { desc = "Open file explorer" })
@@ -331,7 +338,7 @@ in
               action = "e ~/.config/overture/modules/home.nix"
             }
           },
-          footer = { "\"One is not born, but rather becomes, a rustacean.\"" },
+          footer = { "\"Whatever undefined behavior that exists without my knowledge exists without my consent.\"" },
           vertical_center = true,
         },
       }
@@ -350,11 +357,13 @@ in
 
       require("blink.cmp").setup {
         keymap = { preset = "default" },
-        appearance = { nerd_font_variant = "mono" },
         completion = {
           documentation = { auto_show = true },
           menu = {
             scrollbar = false,
+            draw = {
+              columns = { { 'label', 'label_description', gap = 1 }, { 'kind' } },
+            },
           },
         },
         snippets = { preset = "default" },
@@ -371,6 +380,7 @@ in
         nixd = { binary = "nixd" },
         pyright = { binary = "pyright" },
         rust_analyzer = { binary = "rust-analyzer" },
+        slangd = { binary = "slangd" },
         svelte = { binary = "svelteserver" },
         tailwindcss = { binary = "tailwindcss-language-server" },
         tinymist = { binary = "tinymist" },
@@ -552,186 +562,119 @@ in
       cole = pkgs.writeTextDir "flavor.toml" ''
         [app]
         overall = { bg = "${cole.bg}" }
-         
+
         [mgr]
         cwd = { fg = "${cole.yellow}" }
-         
         find_keyword = { fg = "${cole.fg}", bg = "${cole.yellow}", bold = true }
-        find_position = { fg = "${cole.blue}", bg = "reset", italic = true }
-         
         symlink_target = { fg = "${cole.brightBlack}", italic = true }
-         
-        marker_copied = { fg = "${cole.green}", bg = "${cole.green}" }
-        marker_cut = { fg = "${cole.red}", bg = "${cole.red}" }
-        marker_marked = { fg = "${cole.blue}", bg = "${cole.blue}" }
-        marker_selected = { fg = "${cole.yellow}", bg = "${cole.yellow}" }
+        marker_copied = { bg = "${cole.green}" }
+        marker_cut = { bg = "${cole.red}" }
+        marker_marked = { bg = "${cole.blue}" }
+        marker_selected = { bg = "${cole.yellow}" }
         marker_symbol = "│"
-         
         count_copied = { fg = "${cole.bg}", bg = "${cole.green}" }
         count_cut = { fg = "${cole.bg}", bg = "${cole.red}" }
         count_selected = { fg = "${cole.bg}", bg = "${cole.yellow}" }
-         
         border_symbol = "╎"
         border_style = { fg = "${cole.border}" }
-         
+
         [indicator]
         current = { fg = "${cole.bg}", bg = "${cole.yellow}", bold = true }
         parent = { fg = "${cole.bg}", bg = "${cole.yellow}", bold = true }
         preview = { fg = "${cole.bg}", bg = "${cole.yellow}", underline = true }
-        padding = { open = "", close = "" }
-         
+        padding = { open = "█", close = "█" }
+
         [mode]
         normal_main = { fg = "${cole.bg}", bg = "${cole.blue}", bold = true }
         normal_alt = { fg = "${cole.fg}", bg = "${cole.brightBlack}" }
-         
         select_main = { fg = "${cole.bg}", bg = "${cole.yellow}", bold = true }
         select_alt = { fg = "${cole.fg}", bg = "${cole.brightBlack}" }
-         
         unset_main = { fg = "${cole.bg}", bg = "${cole.red}", bold = true }
         unset_alt = { fg = "${cole.fg}", bg = "${cole.brightBlack}" }
-         
+
         [tabs]
         active = { fg = "${cole.gray}", bg = "${cole.yellow}" }
         inactive = { fg = "${cole.fg}", bg = "${cole.gray}" }
         sep_inner = { open = " ", close = " " }
         sep_outer = { open = " ", close = " " }
-         
+
         [status]
         overall = { fg = "${cole.fg}", bg = "${cole.gray}" }
         sep_left = { open = "", close = "" }
         sep_right = { open = "", close = "" }
-         
-        progress_label = { fg = "${cole.fg}", bold = true }
-        progress_normal = { fg = "${cole.yellow}", bg = "${cole.brightBlack}" }
-        progress_error = { fg = "${cole.red}", bg = "${cole.brightBlack}" }
-         
-        perm_type = { fg = "${cole.yellow}" }
-        perm_read = { fg = "${cole.blue}" }
-        perm_write = { fg = "${cole.red}" }
-        perm_exec = { fg = "${cole.green}" }
-        perm_sep = { fg = "${cole.brightBlack}" }
-         
+        perm_type = { fg = "${cole.fg}" }
+        perm_read = { fg = "${cole.fg}" }
+        perm_write = { fg = "${cole.fg}" }
+        perm_exec = { fg = "${cole.fg}" }
+        perm_sep = { fg = "${cole.fg}" }
+
         [confirm]
         border = { fg = "${cole.border}" }
         title = { fg = "${cole.yellow}" }
-        body = {}
-        list = {}
         btn_yes = { fg = "${cole.bg}", bg = "${cole.yellow}", bold = true }
-        btn_no = {}
         btn_labels = [ "  [Y]es  ", "  (N)o  " ]
-         
+
         [spot]
         border = { fg = "${cole.border}" }
         title = { fg = "${cole.yellow}" }
         tbl_col = { fg = "${cole.blue}" }
         tbl_cell = { fg = "${cole.bg}", bg = "${cole.yellow}", bold = true }
-         
+
         [pick]
         border = { fg = "${cole.border}" }
         active = { fg = "${cole.bg}", bg = "${cole.yellow}", bold = true }
         inactive = { fg = "${cole.brightBlack}" }
-         
+
         [input]
         border = { fg = "${cole.border}" }
         title = { fg = "${cole.yellow}" }
-        value = {}
         selected = { fg = "${cole.bg}", bg = "${cole.yellow}" }
-         
+
         [cmp]
         border = { fg = "${cole.border}" }
         active = { fg = "${cole.bg}", bg = "${cole.yellow}" }
-        inactive = {}
         icon_file = "  "
         icon_folder = "  "
         icon_command = "  "
-         
+
         [tasks]
         border = { fg = "${cole.border}" }
         title = { fg = "${cole.yellow}" }
         hovered = { fg = "${cole.bg}", bg = "${cole.yellow}", bold = true }
-         
+
         [which]
         cols = 3
-        mask = { bg = "${cole.gray}" }
         cand = { fg = "${cole.yellow}" }
-        rest = { fg = "${cole.brightBlack}" }
-        desc = { fg = "${cole.blue}" }
+        desc = { fg = "${cole.yellow}" }
         separator = "  "
-        separator_style = { fg = "${cole.brightBlack}" }
-         
+
         [help]
         border = { fg = "${cole.border}" }
         chord = { fg = "${cole.yellow}" }
-        action = { fg = "${cole.blue}" }
         hovered = { fg = "${cole.bg}", bold = true, bg = "${cole.yellow}" }
-         
+
         [notify]
-        title_info = { fg = "${cole.green}" }
-        title_warn = { fg = "${cole.yellow}" }
-        title_error = { fg = "${cole.red}" }
+        title_info = { fg = "${cole.fg}" }
+        title_warn = { fg = "${cole.fg}" }
+        title_error = { fg = "${cole.fg}" }
         icon_info = ""
         icon_warn = ""
         icon_error = ""
-         
+
         [filetype]
         rules = [
+          { url = "*/", is = "hidden", fg = "${cole.fgMuted}" },
+          { url = "*", is = "hidden", fg = "${cole.fgMuted}" },
           { url = "*/", fg = "${cole.fg}" },
-         
-          { mime = "image/*", fg = "${cole.purple}" },
-          { mime = "video/*", fg = "${cole.purple}" },
-          { mime = "audio/*", fg = "${cole.purple}" },
-         
-          { mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio}", fg = "${cole.yellow}" },
-         
-          { mime = "application/{pdf,doc,rtf}", fg = "${cole.red}" },
-         
-          { mime = "text/*", fg = "${cole.fg}" },
-          { mime = "application/json", fg = "${cole.yellow}" },
-          { mime = "application/javascript", fg = "${cole.yellow}" },
-          { mime = "application/xml", fg = "${cole.yellow}" },
-         
-          { url = "*", is = "exec", fg = "${cole.green}" },
-          { url = "*", is = "orphan", bg = "${cole.red}" },
-         
           { url = "*", fg = "${cole.fg}" },
         ]
 
         [icon]
-        dirs = [
-          { name = ".config", text = "", fg = "${cole.blue}" },
-          { name = ".git", text = "", fg = "${cole.red}" },
-          { name = ".github", text = "", fg = "${cole.blue}" },
-          { name = ".npm", text = "", fg = "${cole.cyan}" },
-          { name = "Desktop", text = "", fg = "${cole.yellow}" },
-          { name = "dev", text = "", fg = "${cole.cyan}" },
-          { name = "Documents", text = "", fg = "${cole.yellow}" },
-          { name = "Downloads", text = "", fg = "${cole.yellow}" },
-          { name = "Books", text = "", fg = "${cole.yellow}" },
-          { name = "Movies", text = "", fg = "${cole.purple}" },
-          { name = "Music", text = "", fg = "${cole.purple}" },
-          { name = "Pictures", text = "", fg = "${cole.purple}" },
-          { name = "Public", text = "", fg = "${cole.yellow}" },
-          { name = "Videos", text = "", fg = "${cole.purple}" },
-        ]
-
-        prepend_conds = [
-          { if = "orphan", text = "", fg = "${cole.red}" },
-          { if = "link", text = "", fg = "${cole.white}" },
-          { if = "block", text = "", fg = "${cole.blue}" },
-          { if = "char", text = "", fg = "${cole.blue}" },
-          { if = "fifo", text = "", fg = "${cole.blue}" },
-          { if = "sock", text = "", fg = "${cole.blue}" },
-          { if = "sticky", text = "", fg = "${cole.blue}" },
-          { if = "dummy", text = "", fg = "${cole.red}" },
-          { if = "dir", text = "", fg = "${cole.yellow}" },
-          { if = "exec", text = "", fg = "${cole.green}" },
-          { if = "!dir", text = "", fg = "${cole.fgMuted}" },
-        ]
-
-        prepend_exts = [
-          { name = "metal", text = "", fg = "${cole.green}" },
-          { name = "slang", text = "󱝊", fg = "${cole.blue}" },
-        ]
+        globs = []
+        dirs = []
+        files = []
+        exts = []
+        conds = []
       '';
     };
 
@@ -747,6 +690,24 @@ in
         show_symlink = true;
       };
     };
+
+    initLua = ''
+      Entity:children_add(function(self)
+        local f = self._file
+        local is_dir = false
+        if f.cha and f.cha.is_dir == true then
+          is_dir = true
+        elseif f.stat and f.stat.is_dir == true then
+          is_dir = true
+        elseif f.is_dir == true then
+          is_dir = true
+        end
+        if is_dir then
+          return ui.Line("/")
+        end
+        return ""
+      end, 4500)
+    '';
   };
 
   programs.yt-dlp = {

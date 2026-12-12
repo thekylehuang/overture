@@ -1,5 +1,3 @@
-.PHONY: switch update gc check
-
 switch:
 	sudo darwin-rebuild switch --flake .
 
