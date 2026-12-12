@@ -278,6 +278,7 @@ in
           c = { glyph = "", hl = "MiniIconsBlue" },
           metal = { glyph = "", hl = "MiniIconsGreen" },
           objc = { glyph = "", hl = "MiniIconsOrange" },
+          shaderslang = { glyph = "󱝊", hl = "MiniIconsBlue" },
         },
       })
       require("mini.pairs").setup()
@@ -729,6 +730,7 @@ in
 
         prepend_exts = [
           { name = "metal", text = "", fg = "${cole.green}" },
+          { name = "slang", text = "󱝊", fg = "${cole.blue}" },
         ]
       '';
     };
