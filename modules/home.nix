@@ -688,6 +688,7 @@ in
     settings = {
       mgr = {
         show_symlink = true;
+        sort_by = "natural";
       };
     };
 
