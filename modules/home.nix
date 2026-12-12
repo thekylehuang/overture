@@ -728,28 +728,7 @@ in
         ]
 
         prepend_exts = [
-          { name = "js", text = "", fg = "${cole.yellow}" },
-          { name = "ts", text = "", fg = "${cole.blue}" },
-          { name = "jsx", text = "", fg = "${cole.cyan}" },
-          { name = "tsx", text = "", fg = "${cole.cyan}" },
-          { name = "json", text = "", fg = "${cole.yellow}" },
-          { name = "toml", text = "", fg = "${cole.yellow}" },
-          { name = "yml", text = "", fg = "${cole.yellow}" },
-          { name = "yaml", text = "", fg = "${cole.yellow}" },
-          { name = "md", text = "", fg = "${cole.yellow}" },
-          { name = "mdx", text = "", fg = "${cole.yellow}" },
-          { name = "sh", text = "", fg = "${cole.green}" },
-          { name = "py", text = "", fg = "${cole.blue}" },
-          { name = "rs", text = "", fg = "${cole.red}" },
-          { name = "go", text = "", fg = "${cole.cyan}" },
-          { name = "lua", text = "", fg = "${cole.red}" },
-          { name = "zip", text = "", fg = "${cole.yellow}" },
-          { name = "pdf", text = "", fg = "${cole.red}" },
-          { name = "png", text = "", fg = "${cole.purple}" },
-          { name = "jpg", text = "", fg = "${cole.purple}" },
-          { name = "jpeg", text = "", fg = "${cole.purple}" },
-          { name = "svg", text = "󰜡", fg = "${cole.yellow}" },
-          { name = "mp4", text = "", fg = "${cole.purple}" },
+          { name = "metal", text = "", fg = "${cole.green}" },
         ]
       '';
     };
