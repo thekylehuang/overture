@@ -693,20 +693,8 @@ in
 
     initLua = ''
       Entity:children_add(function(self)
-        local f = self._file
-        local is_dir = false
-        if f.cha and f.cha.is_dir == true then
-          is_dir = true
-        elseif f.stat and f.stat.is_dir == true then
-          is_dir = true
-        elseif f.is_dir == true then
-          is_dir = true
-        end
-        if is_dir then
-          return ui.Line("/")
-        end
-        return ""
-      end, 4500)
+        return self._file.cha.is_dir and "/" or ""
+      end, 4100)
     '';
   };
 
