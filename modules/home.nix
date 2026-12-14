@@ -85,9 +85,12 @@ in
       general = {
         unsafe-accounts-conf = true;
       };
+      viewer = {
+        alternatives = "text/html,text/plain";
+      };
       filters = {
         "text/plain" = "colorize";
-        "text/html" = "! html";
+        "text/html" = "html | colorize";
         "text/calendar" = "calendar";
         "message/delivery-status" = "colorize";
         "message/rfc822" = "colorize";
