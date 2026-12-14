@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, config, ... }:
 let
   cole = {
     bg = "#0c0c0c";
@@ -35,8 +35,108 @@ in
   home.homeDirectory = "/Users/kylehuang";
   home.enableNixpkgsReleaseCheck = false;
 
+  accounts.email.accounts.personal = {
+    primary = true;
+    realName = "T. K. Huang";
+    address = "kyle@thekylehuang.org";
+
+    userName = "thekylehuang@gmail.com";
+    passwordCommand = "${pkgs.pass}/bin/pass show email/gmail";
+    imap = {
+      host = "imap.gmail.com";
+      port = 993;
+    };
+
+    smtp = {
+      host = "mail.smtp2go.com";
+      port = 465;
+    };
+    msmtp = {
+      enable = true;
+      extraConfig = {
+        user = "personal-domain";
+        passwordeval = "${pkgs.pass}/bin/pass show email/smtp2go";
+        auth = "plain";
+      };
+    };
+
+    aerc = {
+      enable = true;
+      extraAccounts = {
+        default = "INBOX";
+        copy-to = "[Gmail]/Sent Mail";
+        archive = "[Gmail]/All Mail";
+        outgoing = "${pkgs.msmtp}/bin/msmtp --read-envelope-from --read-recipients";
+      };
+    };
+  };
+
+  programs.msmtp = {
+    enable = true;
+  };
+
+  programs.password-store = {
+    enable = true;
+  };
+
   programs.aerc = {
     enable = true;
+    extraConfig = {
+      general = {
+        unsafe-accounts-conf = true;
+      };
+      filters = {
+        "text/plain" = "colorize";
+        "text/html" = "! html";
+        "text/calendar" = "calendar";
+        "message/delivery-status" = "colorize";
+        "message/rfc822" = "colorize";
+      };
+      ui = {
+        styleset-name = "cole";
+      };
+    };
+
+    stylesets.cole = ''
+      *.default=true
+      *.normal=true
+
+      default.fg=${cole.fg}
+      default.bg=${cole.bg}
+
+      title.fg=${cole.black}
+      title.bg=${cole.yellow}
+      header.fg=${cole.yellow}
+      header.bold=true
+
+      *.selected.fg=${cole.black}
+      *.selected.bg=${cole.yellow}
+
+      tab.fg=${cole.fgMuted}
+      tab.bg=${cole.gray}
+      tab.selected.fg=${cole.black}
+      tab.selected.bg=${cole.yellow}
+      border.fg=${cole.border}
+
+      msglist_read.fg=${cole.fgMuted}
+      msglist_unread.fg=${cole.fg}
+      msglist_unread.bold=true
+      msglist_flagged.fg=${cole.red}
+      msglist_marked.bg=${cole.brightBlack}
+
+      statusline_default.bg=${cole.gray}
+      statusline_error.fg=${cole.red}
+      statusline_success.fg=${cole.green}
+
+      [viewer]
+      url.fg=${cole.blue}
+      url.underline=true
+      header.fg=${cole.yellow}
+      signature.fg=${cole.fgMuted}
+      quote_*.fg=${cole.cyan}
+      diff_add.fg=${cole.green}
+      diff_del.fg=${cole.red}
+    '';
   };
 
   programs.btop = {
@@ -98,18 +198,22 @@ in
 
   programs.git = {
     enable = true;
+    package = pkgs.gitFull;
     signing = {
       key = "848B77EBF40D45C8EB95679D2FFB6BEF80136423";
       signByDefault = true;
     };
     settings = {
       user = {
-        name = "Kyle Huang";
-        email = "kyle@thekylehuang.org";
+        name = config.accounts.email.accounts.personal.realName;
+        email = config.accounts.email.accounts.personal.address;
       };
 
       init = {
         defaultBranch = "main";
+      };
+      sendemail = {
+        identity = "personal";
       };
     };
   };
@@ -544,6 +648,10 @@ in
       run '~/.tmux/plugins/tpm/tpm'
     '';
   };
+
+  programs.w3m = {
+    enable = true;
+  };
   
   programs.yazi = {
     enable = true;
@@ -698,5 +806,9 @@ in
     enable = true;
     syntaxHighlighting.enable = true;
     autosuggestion.enable = true;
+    initContent = ''
+      export EDITOR=nvim
+      export VISUAL=nvim
+    '';
   };
 }
