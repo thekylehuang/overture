@@ -35,6 +35,10 @@ in
   home.homeDirectory = "/Users/kylehuang";
   home.enableNixpkgsReleaseCheck = false;
 
+  programs.aerc = {
+    enable = true;
+  };
+
   programs.btop = {
     enable = true;
     settings = {
@@ -166,11 +170,8 @@ in
 
       (nvim-treesitter.withPlugins (p: with p; [
         astro
-        c
         css
         javascript
-        lua
-        markdown
         nix
         objc
         python
@@ -375,30 +376,20 @@ in
       local capabilities = require("blink.cmp").get_lsp_capabilities()
 
       local servers = {
-        clangd = { binary = "clangd" },
-        cssls = { binary = "vscode-css-language-server" },
-        nixd = { binary = "nixd" },
-        pyright = { binary = "pyright" },
-        rust_analyzer = { binary = "rust-analyzer" },
-        slangd = { binary = "slangd" },
-        svelte = { binary = "svelteserver" },
-        tailwindcss = { binary = "tailwindcss-language-server" },
-        tinymist = { binary = "tinymist" },
-        ts_ls = { binary = "typescript-language-server" },
-        lua_ls = { binary = "lua-language-server" },
+        clangd = "clangd",
+        nixd = "nixd",
+        pyright = "pyright",
+        rust_analyzer = "rust-analyzer",
+        slangd = "slangd",
+        svelte = "svelteserver",
+        tailwindcss = "tailwindcss-language-server",
+        tinymist = "tinymist",
+        ts_ls = "typescript-language-server",
       }
       
-      for server_name, config in pairs(servers) do
-        local lsp_opts = {
-          capabilities = capabilities,
-          settings = config.settings or nil,
-          root_dir = config.root_dir or nil,
-        }
-
-        vim.lsp.config(server_name, lsp_opts)
-
-        if vim.fn.executable(config.binary) == 1 then
-          vim.lsp.enable(server_name)
+      for name, binary in pairs(servers) do
+        if vim.fn.executable(binary) == 1 then
+          vim.lsp.enable(name)
         end
       end
     '';
