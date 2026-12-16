@@ -221,7 +221,9 @@ in
     };
   };
 
-  programs.gpg.enable = true;
+  programs.gpg = {
+    enable = true;
+  };
  
   services.gpg-agent = {
     enable = true;
@@ -278,6 +280,7 @@ in
       (nvim-treesitter.withPlugins (p: with p; [
         astro
         css
+        haskell
         javascript
         nix
         objc
@@ -484,6 +487,7 @@ in
 
       local servers = {
         clangd = "clangd",
+        hls = "haskell-language-server-wrapper",
         nixd = "nixd",
         pyright = "pyright",
         rust_analyzer = "rust-analyzer",
